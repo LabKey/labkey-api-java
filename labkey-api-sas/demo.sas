@@ -29,15 +29,15 @@
 	proc compare base=all compare=all2; run;
 
 	/*  Specify two filters: only males less than a certain height. */
-	%labkeySelectRows(dsn=shortGuys, filter=%labkeyMakeFilter("Sex", "EQUAL", 1, "Height", "LESS_THAN", 1.2));
+	%labkeySelectRows(dsn=shortGuys, filter=%labkeyMakeFilter('Sex', 'EQUAL', 1, 'Height', 'LESS_THAN', 1.2));
 	proc print label data=shortGuys; run;
 
 	/*  Demonstrate an IN filter: only people whose age is specified.  */
-	%labkeySelectRows(dsn=lateThirties, filter=%labkeyMakeFilter("Age", "EQUALS_ONE_OF", "36;37;38;39"));
+	%labkeySelectRows(dsn=lateThirties, filter=%labkeyMakeFilter('Age', 'IN', '36;37;38;39'));
 	proc print label data=lateThirties; run;
 
 	/*  Specify a view and a not missing filter.  */
-	%labkeySelectRows(dsn=namesByAge, viewName="namesByAge", filter=%labkeyMakeFilter("Age", "NOT_MISSING"));
+	%labkeySelectRows(dsn=namesByAge, viewName="namesByAge", filter=%labkeyMakeFilter('Age', 'NOT_MISSING'));
 	proc print label data=namesByAge; run;
 
 	/*  Demonstrate column list, sort, row limiting, and row offset.  */
@@ -64,11 +64,11 @@
 	proc print label data=everybody; run;
 
 	/*  Select initial characters (appearing on first episode, September 30, 1960).  */
-	%labkeySelectRows(dsn=initial, filter=%labkeyMakeFilter("Appearance", "DATE_EQUAL", "30SEP1960"));
+	%labkeySelectRows(dsn=initial, filter=%labkeyMakeFilter('Appearance', 'DATE_EQUAL', '30SEP1960'));
 	proc print label data=initial; run;
 
 	/*  Select characters that appeared later.  */
-	%labkeySelectRows(dsn=later, filter=%labkeyMakeFilter("Appearance", "GREATER_THAN", "30SEP1960"));
+	%labkeySelectRows(dsn=later, filter=%labkeyMakeFilter('Appearance', 'GREATER_THAN', '30SEP1960'));
 	proc print label data=later; run;
 
 	/*  Select a subset of columns (including the key), calculate a new column, and update the column on the server.  */
@@ -108,7 +108,7 @@
 
 	%labkeyUpdateRows(dsn=clearAgeToday);
 
-	%labkeySelectRows(dsn=babies, columns="Key", filter=%labkeyMakeFilter("Age", "LESS_THAN_OR_EQUAL", 2), showHidden=1);
+	%labkeySelectRows(dsn=babies, columns="Key", filter=%labkeyMakeFilter('Age', 'LESS_THAN_OR_EQUAL', 2), showHidden=1);
 	%labkeyDeleteRows(dsn=babies);
 
 	/*  Data set after clean up should be equivalent to first query.  */

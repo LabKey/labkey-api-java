@@ -51,12 +51,20 @@
 				command.callVoidMethod('addFilter', strip(_lk_column), strip(_lk_operator));
 				_lk_i = _lk_i + 2;
 			end;
-			else if indexw('EQUAL DATE_EQUAL NOT_EQUAL DATE_NOT_EQUAL NOT_EQUAL_OR_MISSING GT GREATER_THAN DATE_GT DATE_GREATER_THAN LT LESS_THAN DATE_LT DATE_LESS_THAN GTE GREATER_THAN_OR_EQUAL DATE_GTE DATE_GREATER_THAN_OR_EQUAL LTE LESS_THAN_OR_EQUAL DATE_LTE DATE_LESS_THAN_OR_EQUAL STARTS_WITH DOES_NOT_START_WITH CONTAINS DOES_NOT_CONTAIN CONTAINS_ONE_OF CONTAINS_NONE_OF IN NOT_IN BETWEEN NOT_BETWEEN Q WHERE MEMBER_OF', strip(_lk_operator)) then do;
+			else if indexw('EQUAL DATE_EQUAL NOT_EQUAL DATE_NOT_EQUAL NOT_EQUAL_OR_MISSING GREATER_THAN DATE_GREATER_THAN LESS_THAN DATE_LESS_THAN GREATER_THAN_OR_EQUAL DATE_GREATER_THAN_OR_EQUAL LESS_THAN_OR_EQUAL DATE_LESS_THAN_OR_EQUAL STARTS_WITH DOES_NOT_START_WITH CONTAINS DOES_NOT_CONTAIN CONTAINS_ONE_OF CONTAINS_NONE_OF IN NOT_IN BETWEEN NOT_BETWEEN Q WHERE MEMBER_OF', strip(_lk_operator)) then do;
 				/*
 					Values are always sent as strings; the server chokes on a double value for an integer column
 				*/
+				if _lk_i + 2 > countw(_lk_args, ' ,', 'q') then do;
+					put 'ERROR: Missing value for operator: ' _lk_operator;
+					abort;
+				end;
+
+				/*
+					trimn() keeps an empty value empty; trim() would send a single blank
+				*/
 				_lk_value = dequote(scan(_lk_args, _lk_i + 2, ' ,', 'q'));
-				command.callVoidMethod('addFilter', strip(_lk_column), strip(_lk_operator), trim(_lk_value));
+				command.callVoidMethod('addFilter', strip(_lk_column), strip(_lk_operator), trimn(_lk_value));
 				_lk_i = _lk_i + 3;
 			end;
 			else do;
