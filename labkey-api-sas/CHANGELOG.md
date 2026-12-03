@@ -1,7 +1,7 @@
 # The LabKey Remote API Library for SAS - Change Log
 
 ## version 1.1.0
-*Released* : TBD
+*Released* : 3 December 2026
 * `%labkeyMakeFilter` accepts every operator that takes a value; previously all of them failed ([GH Issue 1800](https://github.com/LabKey/internal-issues/issues/1800))
 * `%labkeyMakeFilter` keeps quotes, spaces, and commas in quoted values instead of stripping or splitting on them
 * `%labkeyMakeFilter` no longer resolves `&` or `%` in single-quoted arguments; quote column names and values with single quotes
