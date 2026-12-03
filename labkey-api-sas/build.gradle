@@ -15,9 +15,18 @@ buildscript {
                 url "${artifactory_contextUrl}/plugins-snapshot-local"
             }
         }
+        // gradlePlugins 1.32.2 needs yuicompressor 2.4.8a, which only libs-release still has since JCenter shut down
+        maven {
+            url "${artifactory_contextUrl}/libs-release"
+        }
     }
     dependencies {
         classpath "org.labkey.build:gradlePlugins:${gradlePluginsVersion}"
+    }
+    configurations.classpath.resolutionStrategy.eachDependency { details ->
+        // grgit 4.1.0 was published only to JCenter
+        if (details.requested.group == 'org.ajoberstar.grgit' && details.requested.version == '4.1.0')
+            details.useVersion '4.1.1'
     }
 }
 
