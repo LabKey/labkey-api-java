@@ -5,6 +5,7 @@
 * Update Gradle, Gradle plugins, HttpClient, HttpCore, and JSON-java versions
 * HttpClient 5.7 uses the JVM's proxy settings by default, so a `Connection` without an explicit `setProxy()` call now
   honors system properties such as `https.proxyHost`
+* Require JDK 25 to build the library; it can still be used on Java 17
 
 ## version 8.0.0
 *Released*: 2026-08-20
