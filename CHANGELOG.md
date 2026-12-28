@@ -6,6 +6,7 @@
 * HTTPS connections now use the JVM's default `SSLContext`, including `javax.net.ssl.keyStore`, unless
   `setAcceptSelfSignedCerts(true)` is set. Call `SSLContext.setDefault()` before executing the first command; later
   calls are ignored.
+* Fix `Connection.setUserAgent()` being ignored after the first request
 * Require JDK 25 to build the library; it can still be used on Java 17
 
 ## version 8.0.0

@@ -18,7 +18,9 @@ Building this library requires JDK 25 or later. The library itself can be used o
 ### Dependency Declaration
 To declare a dependency on this jar file, you can use the following in Gradle
 
-```compile(group: 'org.labkey.api', name: 'labkey-client-api', version: '7.3.0')```
+```gradle
+implementation "org.labkey.api:labkey-client-api:8.0.0"
+```
 
 If using the LabKey Gradle plugins and building a LabKey module, it is best to 
 use this utility method instead to facilitate testing of any local changes to

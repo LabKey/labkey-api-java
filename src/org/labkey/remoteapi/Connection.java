@@ -134,7 +134,7 @@ public class Connection
      * Note that https may also be used for the protocol. By default the
      * Connection is configured to deny self-signed SSL certificates.
      * If you want to accept self-signed certificates, use
-     * <code>setAcceptSelfSignedCerts(false)</code> to enable this behavior.
+     * <code>setAcceptSelfSignedCerts(true)</code> to enable this behavior.
      * </p>
      * @param baseURI Base URI for this Connection
      * @param credentialsProvider A credentials provider
@@ -499,9 +499,15 @@ public class Connection
         return _userAgent;
     }
 
+    /**
+     * Sets the user agent sent with each request.<br>
+     * <i>NOTE: Changing this setting will force the underlying http client to be recreated.</i>
+     * @param userAgent the user agent
+     */
     public void setUserAgent(String userAgent)
     {
         _userAgent = userAgent;
+        _client = null;
     }
 
     public CredentialsProvider getCredentialsProvider()
