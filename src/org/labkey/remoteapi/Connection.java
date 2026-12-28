@@ -25,10 +25,10 @@ import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
 import org.apache.hc.client5.http.impl.classic.HttpClientBuilder;
 import org.apache.hc.client5.http.impl.cookie.BasicClientCookie;
-import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager;
 import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
 import org.apache.hc.client5.http.io.HttpClientConnectionManager;
 import org.apache.hc.client5.http.protocol.HttpClientContext;
+import org.apache.hc.client5.http.ssl.DefaultClientTlsStrategy;
 import org.apache.hc.client5.http.ssl.SSLConnectionSocketFactory;
 import org.apache.hc.client5.http.ssl.TrustSelfSignedStrategy;
 import org.apache.hc.core5.http.HttpHost;
@@ -101,7 +101,13 @@ public class Connection
 
     private static final int DEFAULT_TIMEOUT = 60000;    // 60 seconds
 
-    private static HttpClientConnectionManager CONNECTION_MANAGER = null; // Will be initialized if needed
+    // Look up the JVM's default SSLContext only when opening an HTTPS connection, since that throws if it's misconfigured
+    // (e.g., wrong javax.net.ssl.keyStorePassword)
+    private static final HttpClientConnectionManager CONNECTION_MANAGER = PoolingHttpClientConnectionManagerBuilder.create()
+        .setTlsSocketStrategy((socket, target, port, attachment, context) ->
+            DefaultClientTlsStrategy.createDefault().upgrade(socket, target, port, attachment, context))
+        .build();
+
     private static HttpClientConnectionManager CONNECTION_MANAGER_SELF_SIGNED = null; // Will be initialized if needed
 
     private final URI _baseURI;
@@ -229,7 +235,7 @@ public class Connection
      */
     private HttpClientBuilder clientBuilder()
     {
-        final HttpClientConnectionManager connectionManager = _acceptSelfSignedCerts ? getSelfSignedConnectionManager() : getDefaultConnectionManager();
+        final HttpClientConnectionManager connectionManager = _acceptSelfSignedCerts ? getSelfSignedConnectionManager() : CONNECTION_MANAGER;
 
         HttpClientBuilder builder = HttpClientBuilder.create()
             .setConnectionManager(connectionManager)
@@ -244,21 +250,6 @@ public class Connection
         _credentialsProvider.configureClientBuilder(getBaseURI(), builder);
 
         return builder;
-    }
-
-    private static final Object DEFAULT_LOCK = new Object();
-
-    // Created on first use because this throws if the JVM's default SSLContext is misconfigured (e.g., wrong
-    // javax.net.ssl.keyStorePassword); in a static initializer, that would make this class unusable
-    private static HttpClientConnectionManager getDefaultConnectionManager()
-    {
-        synchronized (DEFAULT_LOCK)
-        {
-            if (null == CONNECTION_MANAGER)
-                CONNECTION_MANAGER = new PoolingHttpClientConnectionManager();
-
-            return CONNECTION_MANAGER;
-        }
     }
 
     private static final Object SELF_SIGNED_LOCK = new Object();
