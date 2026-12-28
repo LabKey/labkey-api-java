@@ -3,8 +3,6 @@
 ## version 8.1.0-SNAPSHOT
 *Released*: TBD
 * Update Gradle, Gradle plugins, HttpClient, HttpCore, and JSON-java versions
-* HttpClient 5.7 uses the JVM's proxy settings by default, so a `Connection` without an explicit `setProxy()` call now
-  honors system properties such as `https.proxyHost`. To connect to a server directly, list it in `http.nonProxyHosts`.
 * HTTPS connections now use the JVM's default `SSLContext`, including `javax.net.ssl.keyStore` and any
   `SSLContext.setDefault()` call, unless `setAcceptSelfSignedCerts(true)` is set
 * Require JDK 25 to build the library; it can still be used on Java 17

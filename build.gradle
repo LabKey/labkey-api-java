@@ -76,6 +76,8 @@ dependencies {
     api "org.json:json:${jsonObjectVersion}"
     api "org.apache.httpcomponents.client5:httpclient5:${httpclient5Version}"
     api "org.apache.httpcomponents.core5:httpcore5:${httpcore5Version}"
+    // httpclient5 5.6.x brings in an older httpcore5-h2; align it with httpcore5
+    api "org.apache.httpcomponents.core5:httpcore5-h2:${httpcore5Version}"
     implementation "commons-logging:commons-logging:${commonsLoggingVersion}"
     implementation "commons-codec:commons-codec:${commonsCodecVersion}"
 }
