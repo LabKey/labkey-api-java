@@ -100,8 +100,8 @@ public class Connection
     public static final String JSESSIONID = "JSESSIONID";
 
     private static final int DEFAULT_TIMEOUT = 60000;    // 60 seconds
-    private static final HttpClientConnectionManager CONNECTION_MANAGER = new PoolingHttpClientConnectionManager();
 
+    private static HttpClientConnectionManager CONNECTION_MANAGER = null; // Will be initialized if needed
     private static HttpClientConnectionManager CONNECTION_MANAGER_SELF_SIGNED = null; // Will be initialized if needed
 
     private final URI _baseURI;
@@ -229,7 +229,7 @@ public class Connection
      */
     private HttpClientBuilder clientBuilder()
     {
-        final HttpClientConnectionManager connectionManager = _acceptSelfSignedCerts ? getSelfSignedConnectionManager() : CONNECTION_MANAGER;
+        final HttpClientConnectionManager connectionManager = _acceptSelfSignedCerts ? getSelfSignedConnectionManager() : getDefaultConnectionManager();
 
         HttpClientBuilder builder = HttpClientBuilder.create()
             .setConnectionManager(connectionManager)
@@ -244,6 +244,21 @@ public class Connection
         _credentialsProvider.configureClientBuilder(getBaseURI(), builder);
 
         return builder;
+    }
+
+    private static final Object DEFAULT_LOCK = new Object();
+
+    // Created on first use because this throws if the JVM's default SSLContext is misconfigured (e.g., wrong
+    // javax.net.ssl.keyStorePassword); in a static initializer, that would make this class unusable
+    private static HttpClientConnectionManager getDefaultConnectionManager()
+    {
+        synchronized (DEFAULT_LOCK)
+        {
+            if (null == CONNECTION_MANAGER)
+                CONNECTION_MANAGER = new PoolingHttpClientConnectionManager();
+
+            return CONNECTION_MANAGER;
+        }
     }
 
     private static final Object SELF_SIGNED_LOCK = new Object();
