@@ -21,6 +21,7 @@ import org.apache.hc.client5.http.classic.methods.HttpUriRequestBase;
 import org.apache.hc.client5.http.config.RequestConfig;
 import org.apache.hc.client5.http.cookie.BasicCookieStore;
 import org.apache.hc.client5.http.cookie.Cookie;
+import org.apache.hc.client5.http.impl.auth.BasicCredentialsProvider;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
 import org.apache.hc.client5.http.impl.classic.HttpClientBuilder;
@@ -233,6 +234,8 @@ public class Connection
 
         HttpClientBuilder builder = HttpClientBuilder.create()
             .setConnectionManager(connectionManager)
+            // HttpClient's default provider answers server challenges with logins from the JVM-wide java.net.Authenticator
+            .setDefaultCredentialsProvider(new BasicCredentialsProvider())
             .setDefaultRequestConfig(RequestConfig.custom().setResponseTimeout(getTimeout(), TimeUnit.MILLISECONDS).build());
 
         if (_proxyHost != null && _proxyPort != null)
@@ -438,7 +441,8 @@ public class Connection
     }
 
     /**
-     * Sets the proxy host and port for this Connection.<br>
+     * Sets the proxy host and port for this Connection. If either is null, the JVM's proxy settings apply (e.g.,
+     * <code>https.proxyHost</code>); list the server in <code>http.nonProxyHosts</code> to connect to it directly.<br>
      * <i>NOTE: Changing this setting will force the underlying http client to be recreated.</i>
      * @param host the proxy host
      * @param port the proxy port
@@ -455,7 +459,7 @@ public class Connection
     /**
      * Returns true if the connection should accept a self-signed
      * SSL certificate when using HTTPS, false otherwise. Defaults
-     * to true.
+     * to false.
      * @return true or false
      */
     public boolean isAcceptSelfSignedCerts()

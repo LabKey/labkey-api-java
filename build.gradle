@@ -101,6 +101,8 @@ base {
 project.tasks.withType(JavaCompile).configureEach {
     sourceCompatibility = project.ext.sourceCompatibility
     targetCompatibility = project.ext.targetCompatibility
+    // Reject JDK APIs newer than the Java version we support
+    options.release = project.ext.targetCompatibility as Integer
 }
 
 // The maven-publish plugin will, by default, publish a metadata file alongside the other
