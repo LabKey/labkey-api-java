@@ -1,8 +1,5 @@
 # The LabKey Remote API Library for Java - Change Log
 
-## version 8.2.0-SNAPSHOT
-*Released*: TBD
-
 ## version 8.1.0
 *Released*: 2026-12-30
 * Update Gradle, Gradle plugins, HttpClient, HttpCore, and JSON-java versions
