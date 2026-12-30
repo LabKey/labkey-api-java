@@ -25,10 +25,10 @@ import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
 import org.apache.hc.client5.http.impl.classic.HttpClientBuilder;
 import org.apache.hc.client5.http.impl.cookie.BasicClientCookie;
-import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager;
 import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
 import org.apache.hc.client5.http.io.HttpClientConnectionManager;
 import org.apache.hc.client5.http.protocol.HttpClientContext;
+import org.apache.hc.client5.http.ssl.DefaultClientTlsStrategy;
 import org.apache.hc.client5.http.ssl.SSLConnectionSocketFactory;
 import org.apache.hc.client5.http.ssl.TrustSelfSignedStrategy;
 import org.apache.hc.core5.http.HttpHost;
@@ -100,7 +100,13 @@ public class Connection
     public static final String JSESSIONID = "JSESSIONID";
 
     private static final int DEFAULT_TIMEOUT = 60000;    // 60 seconds
-    private static final HttpClientConnectionManager CONNECTION_MANAGER = new PoolingHttpClientConnectionManager();
+
+    // Look up the JVM's default SSLContext only when opening an HTTPS connection, since that throws if it's misconfigured
+    // (e.g., wrong javax.net.ssl.keyStorePassword)
+    private static final HttpClientConnectionManager CONNECTION_MANAGER = PoolingHttpClientConnectionManagerBuilder.create()
+        .setTlsSocketStrategy((socket, target, port, attachment, context) ->
+            DefaultClientTlsStrategy.createDefault().upgrade(socket, target, port, attachment, context))
+        .build();
 
     private static HttpClientConnectionManager CONNECTION_MANAGER_SELF_SIGNED = null; // Will be initialized if needed
 
@@ -134,7 +140,7 @@ public class Connection
      * Note that https may also be used for the protocol. By default the
      * Connection is configured to deny self-signed SSL certificates.
      * If you want to accept self-signed certificates, use
-     * <code>setAcceptSelfSignedCerts(false)</code> to enable this behavior.
+     * <code>setAcceptSelfSignedCerts(true)</code> to enable this behavior.
      * </p>
      * @param baseURI Base URI for this Connection
      * @param credentialsProvider A credentials provider
@@ -455,7 +461,7 @@ public class Connection
     /**
      * Returns true if the connection should accept a self-signed
      * SSL certificate when using HTTPS, false otherwise. Defaults
-     * to true.
+     * to false.
      * @return true or false
      */
     public boolean isAcceptSelfSignedCerts()
@@ -484,9 +490,15 @@ public class Connection
         return _userAgent;
     }
 
+    /**
+     * Sets the user agent sent with each request.<br>
+     * <i>NOTE: Changing this setting will force the underlying http client to be recreated.</i>
+     * @param userAgent the user agent
+     */
     public void setUserAgent(String userAgent)
     {
         _userAgent = userAgent;
+        _client = null;
     }
 
     public CredentialsProvider getCredentialsProvider()

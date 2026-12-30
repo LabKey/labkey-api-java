@@ -1,7 +1,15 @@
 # The LabKey Remote API Library for Java - Change Log
 
-## version 8.1.0-SNAPSHOT
+## version 8.2.0-SNAPSHOT
 *Released*: TBD
+
+## version 8.1.0
+*Released*: 2026-12-30
+* Update Gradle, Gradle plugins, HttpClient, HttpCore, and JSON-java versions
+* HTTPS connections now use the JVM's default `SSLContext`, including `javax.net.ssl.keyStore` and any
+  `SSLContext.setDefault()` call, unless `setAcceptSelfSignedCerts(true)` is set
+* Fix `Connection.setUserAgent()` being ignored after the first request
+* Require JDK 25 to build the library; it can still be used on Java 17
 
 ## version 8.0.0
 *Released*: 2026-08-20

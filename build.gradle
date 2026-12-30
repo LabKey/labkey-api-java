@@ -70,13 +70,13 @@ repositories {
 
 group = "org.labkey.api"
 
-version = "8.1.0-SNAPSHOT"
+version = "8.2.0-SNAPSHOT"
 
 dependencies {
     api "org.json:json:${jsonObjectVersion}"
     api "org.apache.httpcomponents.client5:httpclient5:${httpclient5Version}"
     api "org.apache.httpcomponents.core5:httpcore5:${httpcore5Version}"
-    // Pin httpcore5-h2 explicitly (arrives transitively via httpclient5) so the fixed 5.4.3 is declared in our POM. CVE-2026-54399.
+    // httpclient5 5.6.x brings in an older httpcore5-h2; align it with httpcore5
     api "org.apache.httpcomponents.core5:httpcore5-h2:${httpcore5Version}"
     implementation "commons-logging:commons-logging:${commonsLoggingVersion}"
     implementation "commons-codec:commons-codec:${commonsCodecVersion}"
@@ -103,6 +103,8 @@ base {
 project.tasks.withType(JavaCompile).configureEach {
     sourceCompatibility = project.ext.sourceCompatibility
     targetCompatibility = project.ext.targetCompatibility
+    // Reject JDK APIs newer than the Java version we support
+    options.release = project.ext.targetCompatibility as Integer
 }
 
 // The maven-publish plugin will, by default, publish a metadata file alongside the other
